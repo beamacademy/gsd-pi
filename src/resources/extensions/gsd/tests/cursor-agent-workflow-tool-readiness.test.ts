@@ -11,6 +11,7 @@ import { _dispatchWorkflowForTest } from "../guided-flow.ts";
 import { getUnitWorkflowDispatchReadinessErrorForModel } from "../tool-contract.ts";
 
 const CURSOR_AGENT = { provider: "cursor-agent", baseUrl: "local://cursor-agent" };
+const ANTIGRAVITY = { provider: "google-antigravity", baseUrl: "local://google-antigravity" };
 const CLAUDE_CODE = { provider: "claude-code", baseUrl: "local://claude-code" };
 
 function readinessError(model: { provider: string; baseUrl: string }, unitType: string): string | null {
@@ -53,6 +54,15 @@ test("cursor-agent error names only the tools it cannot call", () => {
 
 test("cursor-agent still dispatches execute-task", () => {
   assert.equal(readinessError(CURSOR_AGENT, "execute-task"), null);
+});
+
+test("google-antigravity dispatches execute-task but refuses units needing unbridged tools", () => {
+  assert.equal(readinessError(ANTIGRAVITY, "execute-task"), null);
+  const error = readinessError(ANTIGRAVITY, "plan-slice");
+  assert.ok(error);
+  assert.match(error, /"google-antigravity"/);
+  assert.match(error, /gsd_plan_slice/);
+  assert.match(error, /gsd_task_complete, gsd_complete_task, gsd_task_recovery_resume/);
 });
 
 test("claude-code keeps dispatching planning units and execute-task", () => {

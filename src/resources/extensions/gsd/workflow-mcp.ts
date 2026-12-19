@@ -420,15 +420,15 @@ export function getWorkflowTransportSupportError(
   const unitLabel = options.unitType ? ` for ${options.unitType}` : "";
   const providerLabel = `"${provider}"`;
 
-  // cursor-agent runs its own tools and reaches GSD only through the bridged
-  // set of its stream adapter. The workflow MCP surface is not its surface, so
+  // Cursor and Antigravity run their own tools and reach GSD only through the bridged
+  // set of their stream adapters. The workflow MCP surface is not their surface, so
   // a unit that must write state through any other tool cannot finish there.
-  if (provider === CURSOR_AGENT_PROVIDER_ID) {
+  if (provider === CURSOR_AGENT_PROVIDER_ID || provider === "google-antigravity") {
     const uncallable = [...new Set(requiredTools)].filter(
       (tool) => !isCursorBridgedGsdTool(tool) && !SESSION_HELPER_WORKFLOW_TOOLS.has(tool),
     );
     if (uncallable.length > 0) {
-      return `Provider ${providerLabel} cannot run ${surface}${unitLabel}: this unit requires ${uncallable.join(", ")}, but cursor-agent can call only ${CURSOR_BRIDGED_GSD_TOOL_NAMES.join(", ")}. Switch to a provider that supports GSD workflow tools with /gsd model.`;
+      return `Provider ${providerLabel} cannot run ${surface}${unitLabel}: this unit requires ${uncallable.join(", ")}, but ${provider} can call only ${CURSOR_BRIDGED_GSD_TOOL_NAMES.join(", ")}. Switch to a provider that supports GSD workflow tools with /gsd model.`;
     }
   }
 
